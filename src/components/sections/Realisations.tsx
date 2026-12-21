@@ -1,8 +1,24 @@
+"use client";
+
+import { useRef } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { REALISATIONS } from "@/data/realisations";
 import SectionHeading from "@/components/ui/SectionHeading";
 import RealisationCard from "./RealisationCard";
 
 export default function Realisations() {
+  const track = useRef<HTMLDivElement>(null);
+
+  const scroll = (direction: 1 | -1) => {
+    const el = track.current;
+    const card = el?.firstElementChild as HTMLElement | null;
+    if (!el || !card) return;
+    el.scrollBy({ left: direction * (card.offsetWidth + 24), behavior: "smooth" });
+  };
+
+  const button =
+    "flex h-12 w-12 items-center justify-center rounded-full border border-paper/30 text-paper transition-colors hover:border-gold hover:text-gold";
+
   return (
     <section id="realisations" className="relative bg-ink py-28 md:py-36">
       <div className="container-kr">
@@ -13,9 +29,23 @@ export default function Realisations() {
           invert
         />
 
-        <div className="mt-16 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4">
+        <div className="mt-10 flex justify-end gap-3">
+          <button type="button" onClick={() => scroll(-1)} aria-label="Projet précédent" data-cursor-hover className={button}>
+            <ArrowLeft size={18} />
+          </button>
+          <button type="button" onClick={() => scroll(1)} aria-label="Projet suivant" data-cursor-hover className={button}>
+            <ArrowRight size={18} />
+          </button>
+        </div>
+
+        <div
+          ref={track}
+          className="mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {REALISATIONS.map((r, i) => (
-            <RealisationCard key={r.slug} realisation={r} index={i} />
+            <div key={r.slug} className="w-[80%] shrink-0 snap-start sm:w-[45%] lg:w-[27%]">
+              <RealisationCard realisation={r} index={i} />
+            </div>
           ))}
         </div>
       </div>
